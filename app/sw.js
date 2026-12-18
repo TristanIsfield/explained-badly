@@ -1,6 +1,6 @@
 /* Service worker: offline openen + pushmeldingen */
-const VERSIE = 'kanaal-v2';
-const SCHIL = ['./', 'index.html', 'app.css', 'app.js', 'data.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
+const VERSIE = 'kanaal-v3';
+const SCHIL = ['./', 'index.html', 'app.css', 'app.js', 'data.js', 'kantoor.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSIE).then(c => c.addAll(SCHIL)).then(() => self.skipWaiting()));

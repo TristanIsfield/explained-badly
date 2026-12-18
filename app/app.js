@@ -100,6 +100,7 @@ const ROUTES = {
   pijplijn: schermPijplijn,
   cijfers: schermCijfers,
   reacties: schermReacties,
+  kantoor: schermKantoor,
   instellingen: schermInstellingen,
 };
 async function router() {
@@ -166,7 +167,7 @@ function schermVandaag() {
       <p class="small muted" style="margin-top:8px">Nodig voor geld van YouTube: 1.000 abonnees en 8.000 kijkuren. Shorts-views tellen niet mee voor de kijkuren.</p>
     </div>
 
-    <h2>Agents ${fouten ? `<span class="pill fout">${fouten} fout</span>` : ''}</h2>
+    <h2>Agents ${fouten ? `<span class="pill fout">${fouten} fout</span>` : ''} <a href="#/kantoor" class="small" style="float:right;font-weight:400">Naar het kantoor ›</a></h2>
     <div class="card">
       ${agents.length ? agents.map(a => `
         <div class="agent">
