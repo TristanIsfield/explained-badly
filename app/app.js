@@ -375,8 +375,10 @@ async function mediaUrl(bron) {
   if (!bron) return null;
   if (/^https?:\/\//.test(bron)) return bron;
   if (Data.cache.demo) return null;
-  if (!blobCache.has(bron)) blobCache.set(bron, URL.createObjectURL(await GitHub.leesBlob(bron)));
-  return blobCache.get(bron);
+  // Per versie bewaren: dezelfde bestandsnaam kan intussen een nieuwe video zijn.
+  const sleutel = bron + '@' + ((GitHub.versies || {})[bron] || '');
+  if (!blobCache.has(sleutel)) blobCache.set(sleutel, URL.createObjectURL(await GitHub.leesBlob(bron)));
+  return blobCache.get(sleutel);
 }
 async function laadMedia(k) {
   const vak = $('#videoVak');
