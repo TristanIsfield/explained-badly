@@ -91,6 +91,8 @@ const GitHub = {
     const { repo, branch } = this.basis();
     const res = await this.verzoek(`/repos/${repo}/git/trees/${branch}?recursive=1`);
     const boom = await res.json();
+    // Versie per bestand, zodat een vernieuwde video niet uit het geheugen komt.
+    this.versies = Object.fromEntries(boom.tree.map(t => [t.path, t.sha]));
     return boom.tree.filter(t => /^prikbord\/[^/]+\/kaart\.json$/.test(t.path)).map(t => t.path);
   },
   async stuurDispatch(type, payload) {
