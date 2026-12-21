@@ -151,7 +151,7 @@ const Data = {
 
   /* Kaart bijwerken: status + geschiedenis */
   async zetStatus(id, status, extra = {}, bericht) {
-    const geschiedenisRegel = { wanneer: new Date().toISOString(), status, door: 'jij', ...(extra.feedback ? { feedback: extra.feedback } : {}) };
+    const geschiedenisRegel = { wanneer: new Date().toISOString(), status, door: 'jij', ...(extra.feedback ? { feedback: extra.feedback } : {}), ...(extra.opmerking ? { opmerking: extra.opmerking } : {}) };
     const pas = k => ({ ...k, ...extra, status, geschiedenis: [...(k.geschiedenis || []), geschiedenisRegel] });
     if (this.cache.demo) {
       const k = this.kaart(id); Object.assign(k, pas(k)); return k;
@@ -163,10 +163,23 @@ const Data = {
   },
 
   async schrapOnderwerp(onderwerpId, geschrapt) {
-    const pas = w => ({ ...w, onderwerpen: w.onderwerpen.map(o => o.id === onderwerpId ? { ...o, geschrapt } : o) });
-    if (this.cache.demo) { this.cache.onderwerpen = pas(this.cache.onderwerpen); return; }
-    this.cache.onderwerpen = await GitHub.wijzigJSON('onderwerpen/week.json', w => pas(w || this.cache.onderwerpen),
+    // Terugzetten haalt ook de reden weg: die geldt dan niet meer.
+    await this.wijzigOnderwerp(onderwerpId, ({ schrap_reden, schrap_verwerkt, ...o }) =>
+      geschrapt ? { ...o, geschrapt, ...(schrap_reden ? { schrap_reden, schrap_verwerkt } : {}) } : { ...o, geschrapt },
       `onderwerp ${onderwerpId} ${geschrapt ? 'geschrapt' : 'teruggezet'}`);
+  },
+
+  /* Waarom een onderwerp geschrapt is; de Redactie en de Trendspotter maken er een les van. */
+  async bewaarSchrapReden(onderwerpId, tekst) {
+    await this.wijzigOnderwerp(onderwerpId, ({ schrap_reden, schrap_verwerkt, ...o }) =>
+      tekst ? { ...o, schrap_reden: tekst, schrap_verwerkt: false } : o,
+      `reden bij geschrapt onderwerp ${onderwerpId}`);
+  },
+
+  async wijzigOnderwerp(onderwerpId, wijzig, bericht) {
+    const pas = w => ({ ...w, onderwerpen: w.onderwerpen.map(o => o.id === onderwerpId ? wijzig(o) : o) });
+    if (this.cache.demo) { this.cache.onderwerpen = pas(this.cache.onderwerpen); return; }
+    this.cache.onderwerpen = await GitHub.wijzigJSON('onderwerpen/week.json', w => pas(w || this.cache.onderwerpen), bericht);
   },
 
   async markeerReactie(id, beantwoord) {

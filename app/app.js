@@ -238,6 +238,8 @@ async function schermGoedkeuren([id]) {
         <label class="veld" for="tijd">Publiceren op</label>
         <input type="datetime-local" id="tijd" value="${k.voorstel_publicatie ? lokaal(k.voorstel_publicatie) : ''}">
         <p class="small muted">Voorstel van de Planner. Leeg laten = de Planner kiest het beste moment.</p>
+        <label class="veld" for="opmerking">Opmerking voor de agents (mag leeg)</label>
+        <textarea id="opmerking" class="kort" placeholder="Bijvoorbeeld: leuk, maar volgende keer een kortere hook"></textarea>
         <div class="knoppen">
           <button class="btn rood groot" id="afkeuren">❌ Afkeuren</button>
           <button class="btn groen groot" id="goedkeuren">✅ Goedkeuren</button>
@@ -259,19 +261,27 @@ async function schermGoedkeuren([id]) {
   if (kanKeuren) {
     $('#goedkeuren').onclick = e => bezig(e.target, async () => {
       const t = $('#tijd').value;
-      await Data.zetStatus(k.id, 'goedgekeurd', t ? { gewenste_publicatie: new Date(t).toISOString() } : {}, `${k.id} goedgekeurd`);
+      const opmerking = $('#opmerking').value.trim();
+      await Data.zetStatus(k.id, 'goedgekeurd', {
+        ...(t ? { gewenste_publicatie: new Date(t).toISOString() } : {}),
+        ...(opmerking ? { opmerking, opmerking_verwerkt: false } : {}),
+      }, `${k.id} goedgekeurd`);
       demoNotitie(); updateKop();
-      toast('Goedgekeurd! De Planner pakt hem op.');
+      toast(opmerking ? 'Goedgekeurd! De agents lezen je opmerking.' : 'Goedgekeurd! De Planner pakt hem op.');
       volgende();
     });
-    $('#afkeuren').onclick = () => { $('#afkeurVak').hidden = false; $('#afkeurVak').scrollIntoView({ behavior: 'smooth' }); };
+    $('#afkeuren').onclick = () => {
+      // Al iets getypt bij de opmerking? Neem dat mee, zodat het niet verloren gaat.
+      if (!$('#feedback').value.trim()) $('#feedback').value = $('#opmerking').value;
+      $('#afkeurVak').hidden = false; $('#afkeurVak').scrollIntoView({ behavior: 'smooth' });
+    };
     scherm.querySelectorAll('.chip').forEach(c => c.onclick = () => c.classList.toggle('aan'));
     $('#verstuurAfkeur').onclick = e => {
       const chips = [...scherm.querySelectorAll('.chip.aan')].map(c => c.dataset.chip);
       const tekst = $('#feedback').value.trim();
       if (!chips.length && !tekst) { toast('Kies een reden of typ een zin'); return; }
       bezig(e.target, async () => {
-        await Data.zetStatus(k.id, 'afgekeurd', { feedback: { redenen: chips, tekst } }, `${k.id} afgekeurd`);
+        await Data.zetStatus(k.id, 'afgekeurd', { feedback: { redenen: chips, tekst }, feedback_verwerkt: false }, `${k.id} afgekeurd`);
         demoNotitie(); updateKop();
         toast('Teruggestuurd met je feedback.');
         volgende();
@@ -408,7 +418,12 @@ function schermPijplijn() {
         <div class="onderwerp ${o.geschrapt ? 'geschrapt' : ''}" data-id="${esc(o.id)}">
           <div class="titel"><div>${esc(o.titel)}</div><div class="small muted">${esc(o.serie || '')}${o.score ? ' · score ' + o.score : ''}</div></div>
           <button class="chip" data-schrap="${esc(o.id)}" aria-label="${o.geschrapt ? 'Terugzetten' : 'Schrappen'}">${o.geschrapt ? '↺' : '✕'}</button>
-        </div>`).join('')}</div>
+        </div>
+        ${o.geschrapt ? `<div class="schrap-reden">
+          <label class="veld" for="reden-${esc(o.id)}">Waarom niet? (mag leeg)</label>
+          <textarea id="reden-${esc(o.id)}" class="kort" placeholder="Bijvoorbeeld: saai, of al te vaak gezien">${esc(o.schrap_reden || '')}</textarea>
+          <button class="btn vol" data-reden="${esc(o.id)}">Reden bewaren</button>
+        </div>` : ''}`).join('')}</div>
     </div>` : ''}
     ${groepen.map(g => `
       <div class="kolom-kop">${STATUS[g.s].ico} ${STATUS[g.s].label} <span class="aantal">${g.kaarten.length}</span></div>
@@ -421,6 +436,13 @@ function schermPijplijn() {
     catch (e) { toast('Mislukt: ' + e.message); if (el) el.style.transform = ''; }
   };
   scherm.querySelectorAll('[data-schrap]').forEach(b => b.onclick = () => wissel(b.dataset.schrap));
+  scherm.querySelectorAll('[data-reden]').forEach(b => b.onclick = () => {
+    const tekst = document.getElementById('reden-' + b.dataset.reden).value.trim();
+    bezig(b, async () => {
+      await Data.bewaarSchrapReden(b.dataset.reden, tekst);
+      toast(tekst ? 'Bewaard. De agents leren hiervan.' : 'Reden weggehaald.'); demoNotitie(); schermPijplijn();
+    });
+  });
   // veeg-om-te-schrappen
   scherm.querySelectorAll('.onderwerp').forEach(el => {
     let x0 = null, dx = 0;
