@@ -123,6 +123,9 @@ textarea, input, select {
   border-radius: 10px; padding: 12px; font: 16px/1.3 inherit;
 }
 textarea { min-height: 80px; resize: vertical; }
+textarea.kort { min-height: 52px; }
+.schrap-reden { padding: 0 0 12px; }
+.schrap-reden .btn { margin-top: 8px; }
 label.veld { display: block; margin: 12px 0 4px; font-size: 14px; color: var(--muted); }
 
 .lijst-item { display: flex; gap: 12px; align-items: center; text-decoration: none; color: inherit; }

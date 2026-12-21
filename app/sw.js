@@ -1,5 +1,5 @@
 /* Service worker: offline openen + pushmeldingen */
-const VERSIE = 'kanaal-v4';
+const VERSIE = 'kanaal-v5';
 const SCHIL = ['./', 'index.html', 'app.css', 'app.js', 'data.js', 'kantoor.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
