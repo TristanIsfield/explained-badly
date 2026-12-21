@@ -482,6 +482,8 @@ function schermCijfers() {
   scherm.innerHTML = `
     <h1>Cijfers</h1>
     ${s.bijgewerkt ? `<p class="small muted">Door de Analist bijgewerkt ${wanneer(s.bijgewerkt)}</p>` : ''}
+    ${(s.videos || []).length ? `<h2>Per video</h2><div class="card">${s.videos.slice(0, 20).map(videoStand).join('')}</div>` : ''}
+    ${reeks.length ? '<p class="small muted">De grafieken lopen 2 tot 3 dagen achter op YouTube.</p>' : ''}
     ${reeks.length ? staafGrafiek('g-abo', 'Nieuwe abonnees', reeks, 'abonnees') + staafGrafiek('g-shorts', 'Views Shorts', reeks, 'views_shorts') + staafGrafiek('g-lang', "Views lange video's", reeks, 'views_lang')
       : '<div class="card muted">Nog geen cijfers. De Analist begint zodra er video\'s online staan.</div>'}
     ${(s.top || []).length ? `<h2>Top 5</h2><div class="card">${s.top.map((v, i) => videoRegel(v, i + 1)).join('')}</div>` : ''}
@@ -493,6 +495,9 @@ function schermCijfers() {
     koppelGrafiek('g-shorts', reeks, 'views_shorts', 'views');
     koppelGrafiek('g-lang', reeks, 'views_lang', 'views');
   }
+}
+function videoStand(v) {
+  return `<a class="agent" href="${esc(v.url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><div style="flex:1"><b>${esc(v.titel)}</b><div class="small muted">${wanneer(v.gepubliceerd)} · ${getal(v.reacties)} ${v.reacties === 1 ? 'reactie' : 'reacties'}</div></div><div class="small" style="white-space:nowrap;text-align:right">${getal(v.views)} views<br>${getal(v.likes)} likes</div></a>`;
 }
 function videoRegel(v, nr) {
   return `<div class="agent"><div style="flex:1"><b>${nr ? nr + '. ' : ''}${esc(v.titel)}</b><div class="small muted">${esc(v.uitleg || '')}</div></div><div class="small" style="white-space:nowrap">${getal(v.views)} views</div></div>`;
