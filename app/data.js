@@ -256,7 +256,7 @@ const DEMO = {
       { week: 'W50', abonnees: 37, views_shorts: 12840, views_lang: 610 },
     ],
     videos: [
-      { id: 'demo1', titel: 'The flag that is upside down half the time', gepubliceerd: dagen(-3), views: 6200, likes: 310, reacties: 24, url: 'https://youtube.com' },
+      { id: 'demo1', titel: 'The flag that is upside down half the time', gepubliceerd: dagen(-3), views: 6200, likes: 310, reacties: 24, blijft_pct: 74, afgekeken_pct: 81, gemeten_views: 5900, url: 'https://youtube.com' },
       { id: 'demo2', titel: 'Napoleon was not short (sort of)', gepubliceerd: dagen(-5), views: 4100, likes: 190, reacties: 41, url: 'https://youtube.com' },
     ],
     top: [
