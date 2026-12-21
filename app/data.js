@@ -242,6 +242,10 @@ const DEMO = {
       { week: 'W49', abonnees: 22, views_shorts: 9100, views_lang: 420 },
       { week: 'W50', abonnees: 37, views_shorts: 12840, views_lang: 610 },
     ],
+    videos: [
+      { id: 'demo1', titel: 'The flag that is upside down half the time', gepubliceerd: dagen(-3), views: 6200, likes: 310, reacties: 24, url: 'https://youtube.com' },
+      { id: 'demo2', titel: 'Napoleon was not short (sort of)', gepubliceerd: dagen(-5), views: 4100, likes: 190, reacties: 41, url: 'https://youtube.com' },
+    ],
     top: [
       { titel: 'The flag that is upside down half the time', views: 6200, uitleg: '78% kijkt tot het eind: de hook stelt meteen een vraag.' },
       { titel: 'Napoleon was not short (sort of)', views: 4100, uitleg: 'Mythe ontkrachten werkt; veel reacties met discussie.' },
